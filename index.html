@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 読み込んでよい場所を限定する（このサイト自身と Supabase だけ） -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b57d0">
+<title>ぼくらのゲレンデ地図</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="vendor/supabase-2.119.0.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body class="out">
+<header class="top">
+<div class="in">
+<button type="button" class="back" id="backBtn" aria-label="戻る" hidden>‹</button>
+<svg class="logo" viewBox="0 0 48 40" aria-hidden="true"><path d="M2 38 L18 12 L26 22 L34 8 L46 38Z" fill="#fff"/><path d="M34 8 L39 18 L34 16 L30 19Z M18 12 L21 17 L17 16 L15 17Z" fill="#b7cbf3"/></svg>
+<h1><a href="#/">ぼくらのゲレンデ地図</a></h1>
+</div>
+</header>
+
+<main id="main">
+<p class="note" id="status" role="status"></p>
+
+<!-- ログイン・登録 -->
+<section id="vAuth" hidden>
+<div class="hero">
+<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M2 68 L40 18 L56 36 L78 6 L118 68Z" fill="var(--visit)"/><path d="M78 6 L88 22 L78 19 L70 25Z M40 18 L47 28 L39 26 L34 29Z" fill="var(--card)"/><path d="M60 40c-3-5-6-7-6-11a6 6 0 1 1 12 0c0 4-3 6-6 11z" fill="var(--red)"/><circle cx="60" cy="29" r="2.4" fill="#fff"/></svg>
+<h2>みんなのスキー場ノート</h2>
+<p>行ったスキー場の感想と写真を、仲間うちでシェアしよう。</p>
+</div>
+<div class="card">
+<div class="tabs" role="tablist" id="tabs">
+<button type="button" role="tab" id="tLogin" aria-selected="true" aria-controls="loginF">ログイン</button>
+<button type="button" role="tab" id="tReg" aria-selected="false" aria-controls="regF">新規登録</button>
+</div>
+<form id="loginF" class="pad" novalidate>
+<div class="row"><label for="lId">ID</label><input id="lId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="半角英小文字・数字・_"></div>
+<div class="row"><label for="lPw">パスワード</label><input id="lPw" type="password" autocomplete="current-password"></div>
+<p class="err" id="lErr" role="alert"></p>
+<button class="btn blue wide" type="submit" id="lBtn">ログイン</button>
+</form>
+<form id="regF" class="pad" novalidate hidden>
+<div class="row"><label for="rId">ID <i>*</i></label><input id="rId" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="例：taro_ski"><span class="help">半角英小文字・数字・_ で 3〜20 文字。ログインに使います。ほかの人には表示されません。</span></div>
+<div class="row"><label for="rPw">パスワード <i>*</i></label><input id="rPw" type="password" autocomplete="new-password"><span class="help">8 文字以上。ほかのサイトと同じものは使わないでください。</span></div>
+<div class="row"><label for="rPw2">パスワード（確認） <i>*</i></label><input id="rPw2" type="password" autocomplete="new-password"></div>
+<div class="row"><label for="rNick">ニックネーム <i>*</i></label><input id="rNick" maxlength="20" placeholder="例：たろう"><span class="help">みんなに表示される名前です。あとで変えられます。</span></div>
+<div class="row"><label for="rCode">招待コード <i>*</i></label><input id="rCode" autocomplete="off" autocapitalize="none" spellcheck="false"><span class="help">オーナーから教えてもらった合言葉です。</span></div>
+<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-bottom:12px"><input type="checkbox" id="rAgree" style="width:22px;height:22px;flex:none;margin-top:2px"><span><a href="terms.html" target="_blank">利用規約</a>と<a href="privacy.html" target="_blank">プライバシーポリシー</a>に同意します</span></label>
+<p class="err" id="rErr" role="alert"></p>
+<button class="btn pri wide" type="submit" id="rBtn">登録する</button>
+<p class="help">メールアドレスや電話番号は使いません。パスワードを忘れたら、オーナーに相談してください。</p>
+</form>
+<form id="joinF" class="pad" novalidate hidden>
+<p>アカウントはできています。招待コードを入れて、メンバー登録を済ませてください。</p>
+<div class="row"><label for="jNick">ニックネーム <i>*</i></label><input id="jNick" maxlength="20"></div>
+<div class="row"><label for="jCode">招待コード <i>*</i></label><input id="jCode" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+<p class="err" id="jErr" role="alert"></p>
+<button class="btn pri wide" type="submit" id="jBtn">メンバーになる</button>
+<p style="margin:12px 0 0"><button class="btn ghost wide" type="button" id="jOut">ログアウト</button></p>
+</form>
+<div id="cfgF" class="pad" hidden>
+<p><strong>まだ設定が済んでいません。</strong></p>
+<p class="help">config.js に Supabase の Project URL と公開用キーを書いてください。手順は README の「手順 3」にあります。</p>
+</div>
+</div>
+<p class="foot"><a href="terms.html">利用規約</a> ・ <a href="privacy.html">プライバシーポリシー</a></p>
+</section>
+
+<!-- ホーム（タイムライン） -->
+<section id="vHome" hidden>
+<div class="seg" role="group" aria-label="表示する投稿">
+<button type="button" id="fAll" aria-pressed="true">みんな</button>
+<button type="button" id="fFol" aria-pressed="false">フォロー中</button>
+</div>
+<div class="feed" id="feed"></div>
+</section>
+
+<!-- 地図 -->
+<section id="vMap" hidden>
+<div class="chips" id="chips"></div>
+<div class="mapbox">
+<div class="fig" id="fig"><svg id="jp" role="img" aria-label="日本地図。投稿されたスキー場にピンが立ちます。"></svg></div>
+<div class="mapsum"><span><b id="sN">0</b> スキー場</span><span><b id="sP">0</b> 都道府県</span><span><b id="sM">0</b> 投稿</span></div>
+</div>
+<h2 id="mapTitle" style="font-size:17px;margin:16px 4px 8px">ピンを押すと、そのスキー場の投稿が出ます</h2>
+<div class="feed" id="mapFeed"></div>
+</section>
+
+<!-- 投稿する・編集する -->
+<section id="vNew" hidden>
+<form id="postF" class="card pad" novalidate>
+<h2 id="pfTitle" style="font-size:20px;margin-bottom:14px">投稿する</h2>
+<div class="row"><label for="fName">スキー場の名前 <i>*</i></label><input id="fName" maxlength="100" autocomplete="off" placeholder="例：白馬八方尾根スキー場"><div class="sugg" id="sugg"></div></div>
+<div class="two">
+<div class="row"><label for="fPref">都道府県</label><select id="fPref"><option value="">選ぶ</option></select></div>
+<div class="row"><label for="fDate">行った日</label><input id="fDate" type="date"></div>
+</div>
+<div class="row"><label for="fAddr">住所</label><input id="fAddr" maxlength="200" placeholder="例：長野県北安曇郡白馬村八方"></div>
+<div class="row"><span class="lbl">地図の位置</span><div class="mini" id="mini"></div><span class="help" id="llTxt">都道府県を選ぶか、地図を押すと位置が決まります。</span></div>
+<div class="row"><span class="lbl" id="rateL">評価</span><div class="rate" id="rate" role="radiogroup" aria-labelledby="rateL"></div></div>
+<div class="two">
+<div class="row"><label for="fPrice">リフト券（円）</label><input id="fPrice" type="number" inputmode="numeric" min="0" step="10" placeholder="例：7500"></div>
+<div class="row"><label for="fLunch">おいしかったお昼</label><input id="fLunch" maxlength="100" placeholder="例：カツカレー"></div>
+</div>
+<div class="row"><label for="fBody">感想</label><textarea id="fBody" rows="5" maxlength="2000" placeholder="雪質、混み具合、また行きたい？"></textarea></div>
+<div class="row"><span class="lbl">写真（4枚まで）</span>
+<div class="thumbs" id="thumbs"></div>
+<label class="btn filebtn" id="phBtn">＋ 写真を選ぶ<input id="fPh" type="file" accept="image/*" multiple></label>
+<span class="help">写真は小さく縮めてから保存します。撮影場所などの情報（位置情報）は消えます。</span></div>
+<p class="err" id="fErr" role="alert"></p>
+<div class="acts"><button class="btn" type="button" id="fCancel">やめる</button><button class="btn pri" type="submit" id="fSave">投稿する</button></div>
+</form>
+</section>
+
+<!-- 投稿の詳細 -->
+<section id="vPost" hidden></section>
+
+<!-- 人のページ -->
+<section id="vUser" hidden></section>
+
+<!-- 設定 -->
+<section id="vSet" hidden>
+<form id="profF" class="card pad set" novalidate>
+<h2>プロフィール</h2>
+<div class="row" style="grid-template-columns:auto 1fr;align-items:center;gap:14px">
+<span id="avPrev"></span>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn filebtn">画像を選ぶ<input id="avFile" type="file" accept="image/*"></label><button class="btn ghost" type="button" id="avDel">画像を外す</button></div>
+</div>
+<div class="row"><label for="pNick">ニックネーム</label><input id="pNick" maxlength="20"></div>
+<div class="row"><label for="pBio">ひとこと</label><textarea id="pBio" rows="2" maxlength="160" placeholder="例：パウダー好き。毎年白馬に行きます"></textarea></div>
+<div class="row"><span class="lbl">色（画像がないときのアイコン）</span><div class="sw" id="pColor"></div></div>
+<p class="err" id="pErr" role="alert"></p>
+<button class="btn blue" type="submit" id="pSave">保存する</button>
+</form>
+
+<form id="pwF" class="card pad set" novalidate>
+<h2>パスワードを変える</h2>
+<div class="row"><label for="nPw">新しいパスワード</label><input id="nPw" type="password" autocomplete="new-password"><span class="help">8 文字以上。</span></div>
+<div class="row"><label for="nPw2">新しいパスワード（確認）</label><input id="nPw2" type="password" autocomplete="new-password"></div>
+<p class="err" id="nErr" role="alert"></p>
+<button class="btn" type="submit" id="nBtn">変更する</button>
+</form>
+
+<div class="card pad set" id="ownerBox" hidden>
+<h2>オーナーの設定</h2>
+<div class="row"><label for="oCode">招待コード</label><input id="oCode" autocomplete="off" autocapitalize="none" spellcheck="false"><span class="help">4 文字以上。変えると、前のコードでは新しく登録できなくなります（登録済みの人はそのまま使えます）。</span></div>
+<p class="err" id="oErr" role="alert"></p>
+<button class="btn" type="button" id="oSave">招待コードを保存</button>
+<h3 style="font-size:15px;margin:18px 0 8px">メンバー</h3>
+<ul class="people" id="oMembers"></ul>
+</div>
+
+<div class="card pad set">
+<h2>アカウント</h2>
+<p class="help" id="myId"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" type="button" id="logout">ログアウト</button>
+<button class="btn danger" type="button" id="leave">退会する</button>
+</div>
+<p class="err" id="leaveErr" role="alert"></p>
+</div>
+<p class="foot"><a href="terms.html">利用規約</a> ・ <a href="privacy.html">プライバシーポリシー</a></p>
+</section>
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="メインメニュー" hidden>
+<div class="in">
+<a href="#/" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</a>
+<a href="#/map" data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4-5-7-8-7-12a7 7 0 1 1 14 0c0 4-3 7-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>地図</a>
+<a href="#/new" data-tab="new" class="newp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>投稿</a>
+<a href="#/me" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>自分</a>
+</div>
+</nav>
+<div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
