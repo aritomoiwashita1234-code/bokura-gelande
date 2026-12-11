@@ -50,13 +50,12 @@ const REGIONS = [['全国', null], ['北海道', [139.3, 41.3, 146, 45.6]], ['�
 
 // ---------- 状態 ----------
 let sb = null, uid = null, myLoginId = '';
-let profiles = {}, posts = [], likes = new Map(), follows = [], loaded = false;
-let feedMode = 'all', region = 0, mapSel = null;
+let profiles = {}, posts = [], likes = new Map(), loaded = false;
+let region = 0, mapSel = null;
 let G = null, vb = [0, 0, 1019, 939];
 const me = () => profiles[uid] || null;
 const isOwner = () => !!(me() && me().is_owner);
 const likesOf = id => likes.get(id) || new Set();
-const following = (a, b) => follows.some(f => f.follower === a && f.followee === b);
 
 // ---------- 写真（非公開の置き場所から、期限つきURLで読む） ----------
 const urls = {}, inflight = new Set(), failed = new Set(), wanted = new Set(); let wantT = null;
@@ -188,15 +187,13 @@ function updateLikeButtons(pid) {
 
 // ---------- ホーム ----------
 function renderHome() {
-  const list = feedMode === 'fol' ? visible().filter(p => p.author === uid || following(uid, p.author)) : visible();
+  const list = visible();
   let html;
   if (!loaded) html = '';
   else if (!posts.length) html = `<div class="empty"><strong>まだ投稿がありません</strong><br>下の「投稿」から、最初の1件をどうぞ。</div>`;
-  else if (!list.length) html = `<div class="empty">フォロー中の人の投稿はまだありません。<br><a href="#/me">メンバーを探して</a>フォローしてみよう。</div>`;
   else html = list.slice(0, 200).map(card).join('');
   $('#feed').innerHTML = html;
 }
-for (const [id, m] of [['#fAll', 'all'], ['#fFol', 'fol']]) $(id).onclick = () => { feedMode = m; $('#fAll').setAttribute('aria-pressed', m === 'all'); $('#fFol').setAttribute('aria-pressed', m === 'fol'); renderHome(); };
 
 // ---------- 地図 ----------
 const xy = (lat, lng) => [(lng - G.LON0) * G.K * G.C, (G.LAT1 - lat) * G.K];
@@ -332,27 +329,17 @@ function renderUser(id) {
   const p = profiles[id];
   if (!p) { $('#vUser').innerHTML = loaded ? '<div class="empty">このメンバーは見つかりません。</div>' : ''; return; }
   const mine = posts.filter(x => x.author === id);
-  const fing = follows.filter(f => f.follower === id).map(f => f.followee).filter(x => profiles[x]);
-  const fers = follows.filter(f => f.followee === id).map(f => f.follower).filter(x => profiles[x]);
-  const self = id === uid; const fol = following(uid, id);
+  const self = id === uid;
   const others = Object.keys(profiles).filter(x => x !== uid).sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'ja'));
   $('#vUser').innerHTML = `<div class="card pad">
 <div class="prof">${face(id, 'l')}<div><h2>${esc(p.nick)}${ownerTag(id)}</h2>${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ''}</div></div>
-<div class="nums"><div><b>${mine.length}</b>投稿</div><div><b>${fing.length}</b>フォロー</div><div><b>${fers.length}</b>フォロワー</div></div>
-${self ? `<a class="btn wide" href="#/settings">プロフィール・設定</a>` : `<button type="button" class="btn wide ${fol ? '' : 'blue'}" id="folBtn" aria-pressed="${fol}">${fol ? 'フォロー中（押すと解除）' : 'フォローする'}</button>`}
+<div class="nums"><div><b>${mine.length}</b>投稿</div></div>
+${self ? `<a class="btn wide" href="#/settings">プロフィール・設定</a>` : ''}
 </div>
 ${self ? `<h2 style="font-size:17px;margin:18px 4px 8px">メンバー（${others.length}人）</h2>
-${others.length ? `<ul class="people">${others.map(x => `<li><a href="${userLink(x)}">${face(x, 's')}<span>${esc(nameOf(x))}${ownerTag(x)}</span></a>${following(uid, x) ? '<span class="help">フォロー中</span>' : ''}</li>`).join('')}</ul>` : '<div class="empty">まだ他のメンバーはいません。招待コードを教えて、友だちを誘おう。</div>'}` : ''}
+${others.length ? `<ul class="people">${others.map(x => `<li><a href="${userLink(x)}">${face(x, 's')}<span>${esc(nameOf(x))}${ownerTag(x)}</span></a></li>`).join('')}</ul>` : '<div class="empty">まだ他のメンバーはいません。招待コードを教えて、友だちを誘おう。</div>'}` : ''}
 <h2 style="font-size:17px;margin:18px 4px 8px">${self ? '自分の投稿' : esc(p.nick) + ' さんの投稿'}</h2>
 <div class="feed">${mine.length ? mine.map(card).join('') : '<div class="empty">まだ投稿がありません。</div>'}</div>`;
-  const b = $('#folBtn');
-  if (b) b.onclick = async () => {
-    b.disabled = true;
-    const r = fol ? await sb.from('follows').delete().eq('follower', uid).eq('followee', id) : await sb.from('follows').insert({ followee: id });
-    if (r.error && !/duplicate|23505/.test(r.error.code + r.error.message)) toast('うまくいきませんでした。通信状態を確かめてください。');
-    else { follows = fol ? follows.filter(f => !(f.follower === uid && f.followee === id)) : [...follows, { follower: uid, followee: id }]; }
-    renderUser(id);
-  };
 }
 
 // ---------- 投稿フォーム ----------
@@ -529,7 +516,7 @@ $('#logout').onclick = () => logout();
 $('#leave').onclick = async () => {
   const err = $('#leaveErr'); err.textContent = '';
   if (isOwner() && Object.keys(profiles).length > 1) { err.textContent = 'オーナーは、他のメンバーがいる間は退会できません。'; return; }
-  if (!confirm('退会すると、あなたの投稿・写真・いいね・フォローがすべて消え、元に戻せません。本当に退会しますか？')) return;
+  if (!confirm('退会すると、あなたの投稿・写真・いいねがすべて消え、元に戻せません。本当に退会しますか？')) return;
   $('#leave').disabled = true;
   try {
     const files = await listFolder(uid); if (files.length) { const r = await sb.storage.from('photos').remove(files); if (r.error) throw r.error; }
@@ -548,17 +535,16 @@ let loading = false, again = false, loadT = null;
 async function loadAll() {
   if (loading) { again = true; return; } loading = true;
   try {
-    const [pr, po, lk, fo] = await Promise.all([
+    const [pr, po, lk] = await Promise.all([
       sb.from('profiles').select('id,nick,bio,color,avatar,is_owner'),
       sb.from('posts').select('*').order('created_at', { ascending: false }).limit(1000),
-      sb.from('likes').select('post_id,user_id'),
-      sb.from('follows').select('follower,followee')]);
-    const bad = [pr, po, lk, fo].find(r => r.error); if (bad) throw bad.error;
+      sb.from('likes').select('post_id,user_id')]);
+    const bad = [pr, po, lk].find(r => r.error); if (bad) throw bad.error;
     profiles = Object.fromEntries(pr.data.map(x => [x.id, x]));
     if (!profiles[uid]) { showAuth('join'); return; }
     posts = po.data.map(normPost);
     likes = new Map(); for (const l of lk.data) { if (!likes.has(l.post_id)) likes.set(l.post_id, new Set()); likes.get(l.post_id).add(l.user_id); }
-    follows = fo.data; loaded = true; $('#status').textContent = ''; drawMe(); rerender();
+    loaded = true; $('#status').textContent = ''; drawMe(); rerender();
   } catch { $('#status').textContent = '読み込めませんでした。通信状態を確かめて、ページを開き直してください。'; loaded = true; }
   finally { loading = false; if (again) { again = false; loadAll(); } }
 }
@@ -566,7 +552,7 @@ const schedule = () => { clearTimeout(loadT); loadT = setTimeout(loadAll, 400); 
 let chan = null;
 function subscribe() {
   if (chan) return; chan = sb.channel('gelande');
-  for (const t of ['posts', 'likes', 'follows', 'profiles']) chan.on('postgres_changes', { event: '*', schema: 'public', table: t }, schedule);
+  for (const t of ['posts', 'likes', 'profiles']) chan.on('postgres_changes', { event: '*', schema: 'public', table: t }, schedule);
   chan.subscribe();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && uid && me()) schedule(); });
@@ -631,7 +617,7 @@ $('#joinF').addEventListener('submit', async e => {
 $('#jOut').onclick = () => logout();
 async function logout() {
   uid = null; try { await sb.auth.signOut(); } catch {}
-  profiles = {}; posts = []; likes = new Map(); follows = []; loaded = false; mapSel = null; lastRoute = '';
+  profiles = {}; posts = []; likes = new Map(); loaded = false; mapSel = null; lastRoute = '';
   if (chan) { sb.removeChannel(chan); chan = null; }
   history.replaceState(null, '', location.pathname); showAuth('login');
 }
