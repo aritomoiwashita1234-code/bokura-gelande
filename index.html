@@ -18,11 +18,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- 更新したら ?v= の後ろの数字を変える（スマホに古いファイルが残らないようにするため） -->
-<link rel="stylesheet" href="style.css?v=20261211j">
-<script src="config.js?v=20261211j"></script>
+<link rel="stylesheet" href="style.css?v=20261211k">
+<script src="config.js?v=20261211k"></script>
 <script src="vendor/supabase-2.119.0.js"></script>
-<script src="app.js?v=20261211j" defer></script>
-<script src="snow.js?v=20261211j" defer></script>
+<script src="app.js?v=20261211k" defer></script>
+<script src="snow.js?v=20261211k" defer></script>
 </head>
 <body class="out">
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -31,7 +31,6 @@
 <button type="button" class="back" id="backBtn" aria-label="戻る" hidden>‹</button>
 <svg class="logo" viewBox="0 0 48 40" aria-hidden="true"><path d="M2 38 L18 12 L26 22 L34 8 L46 38Z" fill="#fff"/><path d="M34 8 L39 18 L34 16 L30 19Z M18 12 L21 17 L17 16 L15 17Z" fill="#b7cbf3"/></svg>
 <h1><a href="#/">ゲレンデ帖</a></h1>
-<a href="#/me" class="meBtn" id="meBtn" aria-label="自分のページ" hidden></a>
 </div>
 </header>
 
@@ -182,9 +181,12 @@
 
 <nav class="tabbar" id="tabbar" aria-label="メインメニュー" hidden>
 <div class="in">
+<a href="#/me" class="meBtn isl" id="meBtn" data-tab="me" aria-label="自分のページ" hidden></a>
+<div class="nav isl">
 <a href="#/" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</a>
-<a href="#/new" data-tab="new" class="newp" aria-label="投稿"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>投稿</a>
 <a href="#/map" data-tab="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4-5-7-8-7-12a7 7 0 1 1 14 0c0 4-3 7-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>地図</a>
+</div>
+<a href="#/new" data-tab="new" class="newp isl" aria-label="投稿"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>投稿</a>
 </div>
 </nav>
 <div class="toast" id="toast" role="status" hidden></div>

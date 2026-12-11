@@ -36,24 +36,27 @@ main{position:relative;z-index:1}
 .top h1 a{color:inherit;text-decoration:none}
 .top .back{border:0;background:#ffffff26;color:#fff;border-radius:10px;min-width:44px;min-height:40px;font-size:20px;line-height:1}
 .top .logo{width:28px;height:28px;flex:none}
-.meBtn{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;text-decoration:none}
-.meBtn .av{width:36px;height:36px;font-size:15px;box-shadow:0 0 0 2px #ffffffcc}
-.meBtn[aria-current=page] .av{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--red)}
 
 main{max-width:640px;margin:0 auto;padding:14px 12px calc(var(--tabh) + var(--safe) + 56px)}
 body.out main{padding-bottom:32px}
 
-/* 下のタブ：画面の端から少し離して浮かせた、角の丸いカプセル形 */
+/* 下のタブ：「アカウント」「ホーム・地図」「投稿」の3つの島に分けて、画面の端から浮かせる */
 .tabbar{position:fixed;left:0;right:0;bottom:calc(var(--safe) + 12px);z-index:20;padding:0 14px;pointer-events:none}
-.tabbar .in{pointer-events:auto;max-width:420px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;height:var(--tabh);background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 24px #1b57d033,0 2px 6px #0000001a}
+.tabbar .in{max-width:440px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.tabbar .isl{pointer-events:auto;flex:none;height:var(--tabh);background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 8px 24px #1b57d033,0 2px 6px #0000001a}
+.tabbar .nav{flex:1;display:grid;grid-template-columns:1fr 1fr}
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:100%;color:var(--mute);text-decoration:none;font-size:11px;font-weight:700;border-radius:999px}
 .tabbar a svg{width:22px;height:22px}
 .tabbar a[aria-current=page]{color:var(--blue)}
-/* 投稿ボタン：真ん中の丸い赤ボタン（文字は読み上げ用に残し、見た目は「＋」だけ） */
-.tabbar a.newp{font-size:0}
-.tabbar a.newp svg{width:46px;height:46px;padding:11px;background:var(--red);color:#fff;border-radius:50%;box-shadow:0 4px 12px #e12d2766;transition:transform .1s}
-.tabbar a.newp:active svg{transform:scale(.92)}
-.tabbar a.newp[aria-current=page] svg{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--red)}
+/* アカウント：自分のアイコンを丸い島に */
+.tabbar a.meBtn{width:var(--tabh)}
+.tabbar a.meBtn .av{width:42px;height:42px;font-size:17px}
+.tabbar a.meBtn[aria-current=page] .av{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--blue)}
+/* 投稿：赤い丸い島（文字は読み上げ用に残し、見た目は「＋」だけ） */
+.tabbar a.newp{width:var(--tabh);font-size:0;background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 6px 16px #e12d2766,0 2px 6px #0000001a;transition:transform .1s}
+.tabbar a.newp svg{width:26px;height:26px}
+.tabbar a.newp:active{transform:scale(.92)}
+.tabbar a.newp[aria-current=page]{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--red)}
 
 /* 部品 */
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px}
