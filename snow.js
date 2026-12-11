@@ -32,13 +32,18 @@
   function draw(t) {
     const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
     ctx.clearRect(0, 0, W, H);
-    const rgb = dark.matches ? '255,255,255' : '120,158,226';
+    // 明るい画面では白い粒のまわりに薄い青のぼかしを付けて、白い背景の上でも見えるようにする
+    const dk = dark.matches;
     for (const f of flakes) {
       f.y += f.vy * dt; f.phase += f.freq * dt * 2;
       if (f.y - f.r > H) Object.assign(f, make(false));
       const x = f.x + Math.sin(f.phase) * f.sway;
+      if (!dk) { // まわりに薄い青のぼかし
+        ctx.beginPath(); ctx.arc(x, f.y, f.r * 2, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(150,182,235,${f.a * 0.3})`; ctx.fill();
+      }
       ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${rgb},${f.a})`; ctx.fill();
+      ctx.fillStyle = `rgba(255,255,255,${dk ? f.a : 0.95})`; ctx.fill();
     }
     raf = requestAnimationFrame(draw);
   }
