@@ -5,6 +5,10 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 起動アニメーション：終わったら消す。画面を押せばすぐ飛ばせる
+{ const sp = $('#splash');
+  if (sp) { const end = () => sp.remove(); sp.addEventListener('animationend', e => { if (e.target === sp) end(); });
+    sp.addEventListener('pointerdown', () => sp.classList.add('skip'), { once: true }); setTimeout(end, 4000); } }
 const CFG = window.GELANDE_CONFIG || {};
 const ID_RE = /^[a-z0-9_]{3,20}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

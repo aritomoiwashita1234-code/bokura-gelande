@@ -204,3 +204,13 @@ body.out main{padding:0 0 0;max-width:none}
 /* 規約ページ */
 .doc h2{font-size:18px;margin:22px 0 6px}
 .doc p,.doc li{overflow-wrap:anywhere}
+
+/* 起動アニメーション：山並みが下からせり上がり、そのあと筆記体のロゴが浮かぶ（全部で約1.7秒） */
+#splash{position:fixed;inset:0;z-index:100;background:#0b0b0d;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:spOut .35s ease-in 1.35s forwards}
+#splash .spMtn{position:absolute;left:0;right:0;bottom:0;height:55%;background:url(icons/splash-mountains.svg) center bottom/cover no-repeat;transform:translateY(100%);animation:spUp .7s cubic-bezier(.2,.8,.2,1) .05s forwards}
+#splash .spLogo{position:relative;margin:0 0 6vh;font:400 60px/1.3 "Pacifico",cursive;color:#fff;text-shadow:0 3px 12px #000a;opacity:0;animation:spLogo .45s ease-out .55s forwards}
+#splash.skip{animation:spOut .2s ease-in forwards}
+@keyframes spUp{to{transform:none}}
+@keyframes spLogo{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash{display:none}}

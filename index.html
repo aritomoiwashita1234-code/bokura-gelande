@@ -18,13 +18,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- 更新したら ?v= の後ろの数字を変える（スマホに古いファイルが残らないようにするため） -->
-<link rel="stylesheet" href="style.css?v=20261211w">
-<script src="config.js?v=20261211w"></script>
+<link rel="preload" href="fonts/pacifico-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261211x">
+<script src="config.js?v=20261211x"></script>
 <script src="vendor/supabase-2.119.0.js"></script>
-<script src="app.js?v=20261211w" defer></script>
-<script src="snow.js?v=20261211w" defer></script>
+<script src="app.js?v=20261211x" defer></script>
+<script src="snow.js?v=20261211x" defer></script>
 </head>
 <body class="out">
+<!-- 起動したときのアニメーション（山がせり上がって、ロゴが出る）。画面を押すと飛ばせる -->
+<div id="splash" aria-hidden="true"><div class="spMtn"></div><p class="spLogo">Snowbook</p></div>
 <canvas id="snow" aria-hidden="true"></canvas>
 <header class="top">
 <div class="in">
