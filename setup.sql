@@ -241,6 +241,8 @@ alter table public.posts    enable row level security;
 alter table public.likes    enable row level security;
 alter table public.follows  enable row level security;
 
+-- 画面から使う場所（public）への入口だけは開けておく（中身は下のルールで守る）
+grant usage on schema public to anon, authenticated;
 -- ログインしていない人（anon）には、表を一切触らせない
 revoke all on public.profiles, public.settings, public.posts, public.likes, public.follows from anon;
 -- 招待コードの表は、関数の中からしか読めない
