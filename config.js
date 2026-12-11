@@ -1,4 +1,4 @@
-// Gelände vlog：Supabase への接続設定
+// Snowbook：Supabase への接続設定
 //
 // ここに書いてよいのは、次の2つだけです（どちらも公開してよい値です）。
 //   ・Project URL（例：https://abcdefghijkl.supabase.co）
