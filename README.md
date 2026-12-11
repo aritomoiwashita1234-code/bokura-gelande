@@ -137,8 +137,8 @@
 
 ## 困ったとき
 
-**登録すると「ID 用の設定（ID_DOMAIN）が受け付けられませんでした」と出る**
-Supabase が、ID から作るメールアドレスの形を受け付けていません。`config.js` の `ID_DOMAIN` を変えると直ることがあります。**まだ誰も登録していないうちに**相談してください（あとから変えると、登録済みの人がログインできなくなります）。
+**登録すると「ID 用の設定（ID_EMAIL）が受け付けられませんでした」と出る**
+`config.js` の `ID_EMAIL` に、このアプリ専用のメールアドレス（例：`bokura.gelande@gmail.com`）が入っているか確かめてください。Supabase は、実在するメールの宛先の形でないと登録を受け付けません。**一度だれかが登録したら、`ID_EMAIL` は変えないでください。**
 
 **「サーバーにつながりません」と出る**
 `config.js` の URL とキーが正しいか確かめてください。Supabase が一時停止している場合は、Supabase の画面でプロジェクトを開き **Restore project** を押してください。
@@ -149,7 +149,7 @@ Supabase の **SQL Editor** で、次を実行すると仮のパスワードに�
 ```sql
 update auth.users
 set encrypted_password = extensions.crypt('仮パスワード', extensions.gen_salt('bf'))
-where email = 'taro@gelande.invalid';
+where email = 'bokura.gelande+taro@gmail.com';  -- ID_EMAIL の @ の前に「+ID」を付けたもの
 ```
 
 **写真が保存できない**
@@ -163,5 +163,5 @@ where email = 'taro@gelande.invalid';
 ## 仕組みのメモ（気になる人向け）
 
 - 誰が何を見られるかは、Supabase の **RLS（行レベルセキュリティ：表の1行ごとに「誰が読める・書ける」を決めるルール）** で守っています。画面のコードを書き換えられても、ルールは破れません。
-- ログインに使う ID は、Supabase の中では `ID@gelande.invalid` という形のメールアドレスとして保存しています。`.invalid` は「実在しない」と決められた名前なので、メールが届くことはありません。
+- ログインに使う ID は、Supabase の中では、アプリ専用のメールアドレスに「+ID」を付けた形（例：`bokura.gelande+taro@gmail.com`）で保存しています。メンバーのメールアドレスは使いません。メール確認をオフにしているので、登録してもメールは送られません。
 - 写真は非公開の置き場所に保存し、メンバーにだけ1時間有効な URL を渡して表示しています。

@@ -8,7 +8,11 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const CFG = window.GELANDE_CONFIG || {};
 const ID_RE = /^[a-z0-9_]{3,20}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const toEmail = id => id + '@' + (CFG.ID_DOMAIN || 'gelande.invalid');
+// ID をログイン用のメールアドレスの形にする。
+// ID_EMAIL（例：bokura.gelande@gmail.com）があれば「bokura.gelande+ID@gmail.com」、なければ「ID@ID_DOMAIN」
+const ID_EMAIL = /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(CFG.ID_EMAIL || '') ? CFG.ID_EMAIL : '';
+const toEmail = id => ID_EMAIL ? ID_EMAIL.replace('@', '+' + id + '@') : id + '@' + (CFG.ID_DOMAIN || 'gelande.invalid');
+const idOfEmail = e => { const l = String(e || '').split('@')[0]; return ID_EMAIL && l.includes('+') ? l.slice(l.lastIndexOf('+') + 1) : l; };
 const okPath = p => typeof p === 'string' && /^[0-9a-f-]{36}\/[A-Za-z0-9_.-]{1,100}$/.test(p);
 const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g, '');
 const COLORS = ['#e12d27', '#1b57d0', '#f2a20c', '#12936b', '#8a4fd8', '#e8579a', '#0b9bb8', '#6b7280'];
@@ -533,7 +537,7 @@ function authMsg(e) {
   if (/should be different/i.test(m)) return '今と同じパスワードです。別のものにしてください。';
   if (/Password should be|weak/i.test(m)) return 'パスワードが短すぎるか簡単すぎます。8文字以上で、推測されにくいものにしてください。';
   if (/rate limit|too many/i.test(m)) return '試行回数が多すぎます。しばらく待ってからもう一度どうぞ。';
-  if (/Email address .* is invalid|invalid.*email|email_address_invalid/i.test(m)) return 'ID 用の設定（config.js の ID_DOMAIN）が Supabase に受け付けられませんでした。README の「困ったとき」を見てください。';
+  if (/Email address .* is invalid|invalid.*email|email_address_invalid/i.test(m)) return 'ID 用の設定（config.js の ID_EMAIL）が Supabase に受け付けられませんでした。オーナーに知らせてください。';
   if (/Signups not allowed/i.test(m)) return 'Supabase で新規登録が止まっています。README の手順 2 を確認してください。';
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'サーバーにつながりません。通信状態か config.js の設定を確かめてください。';
   return '処理できませんでした：' + m.slice(0, 120);
@@ -581,7 +585,7 @@ async function logout() {
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { showAuth('login'); return; }
-  uid = session.user.id; myLoginId = String(session.user.email || '').split('@')[0];
+  uid = session.user.id; myLoginId = idOfEmail(session.user.email);
   const { data, error } = await sb.from('profiles').select('id').eq('id', uid).maybeSingle();
   if (error && !data) { showAuth('login'); $('#lErr').textContent = authMsg(error); return; }
   if (!data) { showAuth('join'); return; }
