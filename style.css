@@ -11,7 +11,7 @@ unicode-range:U+20,U+2027,U+3001-3002,U+3041-307f,U+3081-308f,U+3091-3093,U+3099
 --blue:#1b57d0;--blue2:#0f3d9e;--red:#e12d27;
 --snow:#eef3fb;--line:#d4ddea;--land:#dfe7f3;
 --visit:#b7cbf3;--sea:#f8fbff;--star:#f2b01e;
---tabh:64px;--safe:env(safe-area-inset-bottom,0px)}
+--tabh:50px;--safe:max(0px,calc(env(safe-area-inset-bottom,0px) - 14px))}
 @media (prefers-color-scheme:dark){:root{--bg:#08111f;--card:#0f1b2f;--ink:#e8eef8;--mute:#9fb0c8;--blue:#3f7bf0;--blue2:#1c3f86;--red:#ff5b50;--snow:#13203a;--line:#243553;--land:#1a2943;--visit:#2c4e8f;--sea:#0c1628}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -46,12 +46,12 @@ body.out main{padding-bottom:32px}
 /* 下のタブ */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe)}
 .tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
-.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--tabh);color:var(--mute);text-decoration:none;font-size:12px;font-weight:700}
-.tabbar a svg{width:26px;height:26px}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:var(--tabh);color:var(--mute);text-decoration:none;font-size:11px;font-weight:700}
+.tabbar a svg{width:22px;height:22px}
 .tabbar a[aria-current=page]{color:var(--blue)}
 /* 投稿ボタン：真ん中で、タブより一段浮かせた、角の丸い赤い四角 */
-.tabbar a.newp{position:relative;color:var(--red);justify-content:flex-end;padding-bottom:6px}
-.tabbar a.newp svg{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:62px;height:62px;padding:15px;background:var(--red);color:#fff;border-radius:18px;border:4px solid var(--card);box-shadow:0 6px 16px #e12d2766,0 2px 4px #0003}
+.tabbar a.newp{position:relative;color:var(--red);justify-content:flex-end;padding-bottom:4px}
+.tabbar a.newp svg{position:absolute;left:50%;top:-21px;transform:translateX(-50%);width:50px;height:50px;padding:12px;background:var(--red);color:#fff;border-radius:15px;border:3px solid var(--card);box-shadow:0 6px 16px #e12d2766,0 2px 4px #0003}
 .tabbar a.newp:active svg{transform:translateX(-50%) scale(.94)}
 .tabbar a.newp[aria-current=page]{color:var(--red)}
 
