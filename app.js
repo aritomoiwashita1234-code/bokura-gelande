@@ -1,4 +1,4 @@
-// ゲレンデ帖：画面の動き
+// Gelände vlog：画面の動き
 // データはすべて Supabase に保存します。誰が何を見られるかは、Supabase 側のルール（setup.sql の RLS）で守っています。
 'use strict';
 (() => {
