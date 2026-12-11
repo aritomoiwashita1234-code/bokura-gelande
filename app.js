@@ -255,9 +255,8 @@ function drawPins() {
   $('#pins').innerHTML = cs.map(c => {
     const ks = c.gs.map(g => g.k).join('\n'); const n = c.gs.reduce((t, g) => t + g.posts.length, 0);
     const tr = `transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) scale(${ps})"`;
-    if (c.gs.length === 1) { const g = c.gs[0];
-      return `<g class="pin${on(c) ? ' on' : ''}" data-ks="${esc(ks)}" tabindex="0" role="button" aria-label="${esc(g.name)}（${n}件）" ${tr}>${PIN}<circle cy="-18" r="3.6"/>${c.x > vb[0] + vb[2] * 0.6 ? `<text class="lb" x="-11" y="-14" text-anchor="end">` : `<text class="lb" x="11" y="-14">`}${esc(g.name)}</text></g>`; }
-    return `<g class="pin multi${on(c) ? ' on' : ''}" data-ks="${esc(ks)}" tabindex="0" role="button" aria-label="${esc(c.gs.map(g => g.name).join('、'))}（${c.gs.length}か所）" ${tr}>${PIN}<circle cy="-18" r="6.8"/><text class="n" y="-14.4" text-anchor="middle">${c.gs.length}</text></g>`;
+    const label = c.gs.length === 1 ? `${c.gs[0].name}（${n}件）` : `${c.gs.map(g => g.name).join('、')}（${c.gs.length}か所・${n}件）`;
+    return `<g class="pin${c.gs.length > 1 ? ' multi' : ''}${on(c) ? ' on' : ''}" data-ks="${esc(ks)}" tabindex="0" role="button" aria-label="${esc(label)}" ${tr}>${PIN}<circle cy="-18" r="6.8"/><text class="n" y="-14.4" text-anchor="middle">${n > 99 ? '99+' : n}</text></g>`;
   }).join('');
   const vp = new Set(posts.map(p => p.pref).filter(Boolean));
   for (const p of $$('#prefs .pref')) p.classList.toggle('v', vp.has(p.dataset.n));

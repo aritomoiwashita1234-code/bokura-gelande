@@ -146,8 +146,7 @@ dl.info dd{margin:0;overflow-wrap:anywhere}
 .pin circle{fill:#fff}
 .pin.on path{fill:var(--blue)}
 .pin text.lb{font:700 11px system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3.5px;stroke-linejoin:round}
-.pin.multi circle{fill:#fff}
-.pin text.n{font:800 9.5px system-ui,sans-serif;fill:var(--red);stroke:none}
+.pin text.n{font:800 9px system-ui,sans-serif;fill:var(--red);stroke:none}
 .pin.on text.n{fill:var(--blue)}
 .mapsum{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:8px 4px 0}
 .mapsum b{color:var(--ink);font-size:18px}
