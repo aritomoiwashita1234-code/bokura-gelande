@@ -8,8 +8,8 @@
 //    このファイルは誰でも見られます。書くと、誰でも全データを消せるようになります。
 
 window.GELANDE_CONFIG = {
-  SUPABASE_URL: 'https://xxxx.supabase.co',
-  SUPABASE_KEY: 'ここに公開用キーを貼る',
+  SUPABASE_URL: 'https://oywgbfxmfvnreyhovfdk.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_pmzbsiO8PhN5p_Yx_faWew_k6pSL_-n',
 
   // ID をログインに使うための仕組み（ふつうは変えなくてよい）
   ID_DOMAIN: 'gelande.invalid',
