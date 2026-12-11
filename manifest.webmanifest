@@ -1,6 +1,6 @@
 {
-  "name": "ぼくらのゲレンデ地図",
-  "short_name": "ゲレンデ地図",
+  "name": "ゲレンデ帖",
+  "short_name": "ゲレンデ帖",
   "description": "友だち同士で、行ったスキー場の感想や写真をシェアする",
   "lang": "ja",
   "start_url": "./",

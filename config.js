@@ -1,4 +1,4 @@
-// ぼくらのゲレンデ地図：Supabase への接続設定
+// ゲレンデ帖：Supabase への接続設定
 //
 // ここに書いてよいのは、次の2つだけです（どちらも公開してよい値です）。
 //   ・Project URL（例：https://abcdefghijkl.supabase.co）
