@@ -40,13 +40,13 @@
 <button type="button" role="tab" id="tReg" aria-selected="false" aria-controls="regF">新規登録</button>
 </div>
 <form id="loginF" class="pad" novalidate>
-<div class="row"><label for="lId">ID</label><input id="lId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="半角英小文字・数字・_"></div>
+<div class="row"><label for="lMail">メールアドレス</label><input id="lMail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false"></div>
 <div class="row"><label for="lPw">パスワード</label><input id="lPw" type="password" autocomplete="current-password"></div>
 <p class="err" id="lErr" role="alert"></p>
 <button class="btn blue wide" type="submit" id="lBtn">ログイン</button>
 </form>
 <form id="regF" class="pad" novalidate hidden>
-<div class="row"><label for="rId">ID <i>*</i></label><input id="rId" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="例：taro_ski"><span class="help">半角英小文字・数字・_ で 3〜20 文字。ログインに使います。ほかの人には表示されません。</span></div>
+<div class="row"><label for="rMail">メールアドレス <i>*</i></label><input id="rMail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="例：taro@example.jp"><span class="help">ログインに使います。ほかのメンバーには表示されません。確認メールは送られません。</span></div>
 <div class="row"><label for="rPw">パスワード <i>*</i></label><input id="rPw" type="password" autocomplete="new-password"><span class="help">8 文字以上。ほかのサイトと同じものは使わないでください。</span></div>
 <div class="row"><label for="rPw2">パスワード（確認） <i>*</i></label><input id="rPw2" type="password" autocomplete="new-password"></div>
 <div class="row"><label for="rNick">ニックネーム <i>*</i></label><input id="rNick" maxlength="20" placeholder="例：たろう"><span class="help">みんなに表示される名前です。あとで変えられます。</span></div>
@@ -54,7 +54,7 @@
 <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-bottom:12px"><input type="checkbox" id="rAgree" style="width:22px;height:22px;flex:none;margin-top:2px"><span><a href="terms.html" target="_blank">利用規約</a>と<a href="privacy.html" target="_blank">プライバシーポリシー</a>に同意します</span></label>
 <p class="err" id="rErr" role="alert"></p>
 <button class="btn pri wide" type="submit" id="rBtn">登録する</button>
-<p class="help">メールアドレスや電話番号は使いません。パスワードを忘れたら、オーナーに相談してください。</p>
+<p class="help">パスワードを忘れたら、オーナーに相談してください。</p>
 </form>
 <form id="joinF" class="pad" novalidate hidden>
 <p>アカウントはできています。招待コードを入れて、メンバー登録を済ませてください。</p>

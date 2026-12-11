@@ -6,13 +6,8 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CFG = window.GELANDE_CONFIG || {};
-const ID_RE = /^[a-z0-9_]{3,20}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-// ID をログイン用のメールアドレスの形にする。
-// ID_EMAIL（例：bokura.gelande@gmail.com）があれば「bokura.gelande+ID@gmail.com」、なければ「ID@ID_DOMAIN」
-const ID_EMAIL = /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(CFG.ID_EMAIL || '') ? CFG.ID_EMAIL : '';
-const toEmail = id => ID_EMAIL ? ID_EMAIL.replace('@', '+' + id + '@') : id + '@' + (CFG.ID_DOMAIN || 'gelande.invalid');
-const idOfEmail = e => { const l = String(e || '').split('@')[0]; return ID_EMAIL && l.includes('+') ? l.slice(l.lastIndexOf('+') + 1) : l; };
 const okPath = p => typeof p === 'string' && /^[0-9a-f-]{36}\/[A-Za-z0-9_.-]{1,100}$/.test(p);
 const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g, '');
 const COLORS = ['#e12d27', '#1b57d0', '#f2a20c', '#12936b', '#8a4fd8', '#e8579a', '#0b9bb8', '#6b7280'];
@@ -49,7 +44,7 @@ const KNOWN = [
 const REGIONS = [['全国', null], ['北海道', [139.3, 41.3, 146, 45.6]], ['東北', [139, 37, 142.3, 41.6]], ['関東・甲信越', [136.8, 34.9, 141, 38.6]], ['中部・関西', [134, 33.6, 138.6, 37.6]], ['中国・四国・九州', [129.4, 30.9, 134.8, 36]]];
 
 // ---------- 状態 ----------
-let sb = null, uid = null, myLoginId = '';
+let sb = null, uid = null, myEmail = '';
 let profiles = {}, posts = [], likes = new Map(), follows = [], loaded = false;
 let feedMode = 'all', region = 0, mapSel = null;
 let G = null, vb = [0, 0, 1019, 939];
@@ -406,7 +401,7 @@ function fillSettings() {
   $('#pErr').textContent = $('#nErr').textContent = $('#oErr').textContent = $('#leaveErr').textContent = '';
   $('#pColor').innerHTML = COLORS.map((c, i) => `<label><input type="radio" name="pc" value="${i}" ${i === pColor ? 'checked' : ''} aria-label="色 ${i + 1}"><span style="background:${c}"></span></label>`).join('');
   drawAvPrev();
-  $('#myId').textContent = myLoginId ? `ログインID：${myLoginId}` : '';
+  $('#myId').textContent = myEmail ? `ログイン中のメールアドレス：${myEmail}（自分にだけ表示されます）` : '';
   $('#ownerBox').hidden = !isOwner();
   if (isOwner()) { $('#oCode').value = ''; sb.rpc('get_invite_code').then(r => { if (!r.error) $('#oCode').value = r.data || ''; }); renderMembers(); }
 }
@@ -531,29 +526,29 @@ function showAuth(mode) {
 $('#tLogin').onclick = () => showAuth('login'); $('#tReg').onclick = () => showAuth('reg');
 function authMsg(e) {
   const m = String(e && e.message || '');
-  if (/Invalid login credentials/i.test(m)) return 'IDかパスワードが違います。';
-  if (/already registered|already exists/i.test(m)) return 'このIDはもう使われています。別のIDにしてください。';
+  if (/Invalid login credentials/i.test(m)) return 'メールアドレスかパスワードが違います。';
+  if (/already registered|already exists/i.test(m)) return 'このメールアドレスはもう登録されています。「ログイン」から入ってください。';
   if (/invalid invite code/i.test(m)) return '招待コードが違います。オーナーに確認してください。';
   if (/should be different/i.test(m)) return '今と同じパスワードです。別のものにしてください。';
   if (/Password should be|weak/i.test(m)) return 'パスワードが短すぎるか簡単すぎます。8文字以上で、推測されにくいものにしてください。';
   if (/rate limit|too many/i.test(m)) return '試行回数が多すぎます。しばらく待ってからもう一度どうぞ。';
-  if (/Email address .* is invalid|invalid.*email|email_address_invalid/i.test(m)) return 'ID 用の設定（config.js の ID_EMAIL）が Supabase に受け付けられませんでした。オーナーに知らせてください。';
+  if (/Email address .* is invalid|invalid.*email|email_address_invalid/i.test(m)) return 'このメールアドレスは使えないようです。打ち間違いがないか確かめてください。';
   if (/Signups not allowed/i.test(m)) return 'Supabase で新規登録が止まっています。README の手順 2 を確認してください。';
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'サーバーにつながりません。通信状態か config.js の設定を確かめてください。';
   return '処理できませんでした：' + m.slice(0, 120);
 }
 $('#loginF').addEventListener('submit', async e => {
-  e.preventDefault(); const id = $('#lId').value.trim().toLowerCase(), pw = $('#lPw').value, err = $('#lErr'); err.textContent = '';
-  if (!ID_RE.test(id)) { err.textContent = 'IDは半角英小文字・数字・_ で 3〜20 文字です。'; return; }
+  e.preventDefault(); const email = $('#lMail').value.trim(), pw = $('#lPw').value, err = $('#lErr'); err.textContent = '';
+  if (!EMAIL_RE.test(email)) { err.textContent = 'メールアドレスを正しく入れてください。'; return; }
   if (!pw) { err.textContent = 'パスワードを入れてください。'; return; }
   $('#lBtn').disabled = true;
-  try { const { error } = await sb.auth.signInWithPassword({ email: toEmail(id), password: pw }); if (error) throw error; $('#lPw').value = ''; await boot(); }
+  try { const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; $('#lPw').value = ''; await boot(); }
   catch (x) { err.textContent = authMsg(x); } finally { $('#lBtn').disabled = false; }
 });
 $('#regF').addEventListener('submit', async e => {
   e.preventDefault();
-  const id = $('#rId').value.trim().toLowerCase(), pw = $('#rPw').value, nick = $('#rNick').value.trim(), code = $('#rCode').value.trim(), err = $('#rErr'); err.textContent = '';
-  if (!ID_RE.test(id)) { err.textContent = 'IDは半角英小文字・数字・_ で 3〜20 文字にしてください。'; $('#rId').focus(); return; }
+  const email = $('#rMail').value.trim(), pw = $('#rPw').value, nick = $('#rNick').value.trim(), code = $('#rCode').value.trim(), err = $('#rErr'); err.textContent = '';
+  if (!EMAIL_RE.test(email)) { err.textContent = 'メールアドレスを正しく入れてください。'; $('#rMail').focus(); return; }
   if (pw.length < 8) { err.textContent = 'パスワードは 8 文字以上にしてください。'; $('#rPw').focus(); return; }
   if (pw !== $('#rPw2').value) { err.textContent = '確認用のパスワードが一致しません。'; $('#rPw2').focus(); return; }
   if (!nick) { err.textContent = 'ニックネームを入れてください。'; $('#rNick').focus(); return; }
@@ -561,10 +556,10 @@ $('#regF').addEventListener('submit', async e => {
   if (!$('#rAgree').checked) { err.textContent = '利用規約とプライバシーポリシーへの同意が必要です。'; return; }
   $('#rBtn').disabled = true;
   try {
-    const { data, error } = await sb.auth.signUp({ email: toEmail(id), password: pw }); if (error) throw error;
+    const { data, error } = await sb.auth.signUp({ email, password: pw }); if (error) throw error;
     if (!data.session) { err.textContent = '登録はできましたが、Supabase の「Confirm email」がオンのためログインできません。README の手順 2 を確認してください。'; return; }
     const j = await sb.rpc('join_group', { p_code: code, p_nick: nick });
-    if (j.error) { $('#jNick').value = nick; myLoginId = id; showAuth('join'); $('#jErr').textContent = authMsg(j.error); return; }
+    if (j.error) { $('#jNick').value = nick; myEmail = email; showAuth('join'); $('#jErr').textContent = authMsg(j.error); return; }
     $('#rPw').value = $('#rPw2').value = ''; await boot();
   } catch (x) { err.textContent = authMsg(x); } finally { $('#rBtn').disabled = false; }
 });
@@ -585,7 +580,7 @@ async function logout() {
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { showAuth('login'); return; }
-  uid = session.user.id; myLoginId = idOfEmail(session.user.email);
+  uid = session.user.id; myEmail = String(session.user.email || '');
   const { data, error } = await sb.from('profiles').select('id').eq('id', uid).maybeSingle();
   if (error && !data) { showAuth('login'); $('#lErr').textContent = authMsg(error); return; }
   if (!data) { showAuth('join'); return; }
