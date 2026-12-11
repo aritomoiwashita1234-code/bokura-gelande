@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 160" preserveAspectRatio="xMidYMax slice">
+  <!-- ゲレンデ帖：画面上部の帯の背景（山脈のイラスト） -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a66df"/>
+      <stop offset="1" stop-color="#1b57d0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="160" fill="url(#sky)"/>
+  <!-- 遠くの山並み -->
+  <path fill="#3f7ae6" d="M0 120 L60 88 L110 104 L180 62 L240 96 L300 70 L360 100 L430 54 L500 92 L560 74 L620 102 L690 50 L760 90 L820 66 L880 98 L950 58 L1020 94 L1080 72 L1140 96 L1200 80 V160 H0Z"/>
+  <!-- 遠くの雪 -->
+  <path fill="#9fbdf3" opacity=".55" d="M180 62 L198 74 L188 72 L176 78 L166 70Z M430 54 L450 68 L438 66 L426 72 L414 64Z M690 50 L712 66 L698 63 L686 70 L672 61Z M950 58 L970 72 L958 69 L946 76 L934 67Z"/>
+  <!-- 手前の山並み -->
+  <path fill="#1748b4" d="M0 150 L80 112 L140 132 L230 84 L300 124 L370 100 L440 134 L540 78 L620 122 L690 104 L760 136 L860 86 L940 126 L1010 106 L1080 134 L1150 100 L1200 116 V160 H0Z"/>
+  <!-- 手前の雪 -->
+  <path fill="#ffffff" opacity=".85" d="M230 84 L254 100 L240 97 L228 106 L214 96Z M540 78 L566 96 L551 92 L538 102 L522 91Z M860 86 L884 102 L870 99 L858 108 L844 98Z M1150 100 L1168 112 L1158 110 L1148 116 L1138 109Z"/>
+</svg>
