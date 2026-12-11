@@ -18,11 +18,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- 更新したら ?v= の後ろの数字を変える（スマホに古いファイルが残らないようにするため） -->
-<link rel="stylesheet" href="style.css?v=20261211u">
-<script src="config.js?v=20261211u"></script>
+<link rel="stylesheet" href="style.css?v=20261211v">
+<script src="config.js?v=20261211v"></script>
 <script src="vendor/supabase-2.119.0.js"></script>
-<script src="app.js?v=20261211u" defer></script>
-<script src="snow.js?v=20261211u" defer></script>
+<script src="app.js?v=20261211v" defer></script>
+<script src="snow.js?v=20261211v" defer></script>
 </head>
 <body class="out">
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -40,11 +40,10 @@
 <!-- ログイン・登録 -->
 <section id="vAuth" hidden>
 <div class="hero">
-<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M2 68 L40 18 L56 36 L78 6 L118 68Z" fill="var(--visit)"/><path d="M78 6 L88 22 L78 19 L70 25Z M40 18 L47 28 L39 26 L34 29Z" fill="var(--card)"/><path d="M60 40c-3-5-6-7-6-11a6 6 0 1 1 12 0c0 4-3 6-6 11z" fill="var(--red)"/><circle cx="60" cy="29" r="2.4" fill="#fff"/></svg>
-<h2>みんなのスキー場ノート</h2>
-<p>行ったスキー場の感想と写真を、仲間うちでシェアしよう。</p>
+<p class="heroLogo">Snowbook</p>
+<p>仲間だけのスキー場ノート</p>
 </div>
-<div class="card">
+<div class="card sheet">
 <div class="tabs" role="tablist" id="tabs">
 <button type="button" role="tab" id="tLogin" aria-selected="true" aria-controls="loginF">ログイン</button>
 <button type="button" role="tab" id="tReg" aria-selected="false" aria-controls="regF">新規登録</button>
@@ -78,8 +77,8 @@
 <p><strong>まだ設定が済んでいません。</strong></p>
 <p class="help">config.js に Supabase の Project URL と公開用キーを書いてください。手順は README の「手順 3」にあります。</p>
 </div>
-</div>
 <p class="foot"><a href="terms.html">利用規約</a> ・ <a href="privacy.html">プライバシーポリシー</a></p>
+</div>
 </section>
 
 <!-- ホーム（タイムライン） -->
@@ -172,8 +171,8 @@
 <button class="btn danger" type="button" id="leave">退会する</button>
 </div>
 <p class="err" id="leaveErr" role="alert"></p>
-</div>
 <p class="foot"><a href="terms.html">利用規約</a> ・ <a href="privacy.html">プライバシーポリシー</a></p>
+</div>
 </section>
 </main>
 
