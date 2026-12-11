@@ -18,11 +18,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <!-- 更新したら ?v= の後ろの数字を変える（スマホに古いファイルが残らないようにするため） -->
-<link rel="stylesheet" href="style.css?v=20261211p">
-<script src="config.js?v=20261211p"></script>
+<link rel="stylesheet" href="style.css?v=20261211r">
+<script src="config.js?v=20261211r"></script>
 <script src="vendor/supabase-2.119.0.js"></script>
-<script src="app.js?v=20261211p" defer></script>
-<script src="snow.js?v=20261211p" defer></script>
+<script src="app.js?v=20261211r" defer></script>
+<script src="snow.js?v=20261211r" defer></script>
 </head>
 <body class="out">
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -97,6 +97,8 @@
 <div class="mapbox">
 <div class="fig" id="fig"><svg id="jp" role="img" aria-label="日本地図。投稿されたスキー場にピンが立ちます。"></svg></div>
 <div class="mapsum"><span><b id="sN">0</b> スキー場</span><span><b id="sP">0</b> 都道府県</span><span><b id="sM">0</b> 投稿</span></div>
+<p class="help" id="mapNote" hidden></p>
+<p class="help" style="margin:6px 4px 0">数字のついたピンは、近くの何か所かをまとめたものです。押すと拡大します。</p>
 </div>
 <h2 id="mapTitle" style="font-size:17px;margin:16px 4px 8px">ピンを押すと、そのスキー場の投稿が出ます</h2>
 <div class="feed" id="mapFeed"></div>

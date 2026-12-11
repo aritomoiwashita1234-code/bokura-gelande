@@ -213,7 +213,7 @@ function animVB(svg, to) {
 function buildMap() {
   const svg = $('#jp'); vb = [0, 0, G.W, G.H]; svg.setAttribute('viewBox', vb.join(' '));
   svg.innerHTML = `<g id="prefs">${G.p.map(p => `<path class="pref" data-n="${esc(p.n)}" d="${p.d}"><title>${esc(p.n)}</title></path>`).join('')}</g><g id="pins"></g>`;
-  const pick = g => { mapSel = g.dataset.k; renderMap(); $('#mapTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const pick = pickPin;
   svg.addEventListener('click', e => { const g = e.target.closest('.pin'); if (g) pick(g); });
   svg.addEventListener('keydown', e => { const g = e.target.closest('.pin'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(g); } });
   $('#chips').innerHTML = REGIONS.map((r, i) => `<button type="button" class="chip" data-r="${i}" aria-pressed="${i === 0}">${r[0]}</button>`).join('');
@@ -221,27 +221,72 @@ function buildMap() {
   new ResizeObserver(() => drawPins()).observe($('#fig'));
   const pf = $('#fPref'); for (const p of G.p) pf.insertAdjacentHTML('beforeend', `<option>${esc(p.n)}</option>`);
 }
+// スキー場ごとにまとめる。細かい位置がない投稿は、都道府県の真ん中に置く
 function resortGroups() {
   const m = new Map();
-  for (const p of posts) { if (!hasLL(p)) continue; const k = resortKey(p); if (!m.has(k)) m.set(k, { k, name: p.resort, lat: p.lat, lng: p.lng, posts: [] }); m.get(k).posts.push(p); }
-  return [...m.values()];
+  for (const p of posts) {
+    const k = resortKey(p); if (!m.has(k)) m.set(k, { k, name: p.resort, lat: null, lng: null, approx: false, posts: [] });
+    const g = m.get(k); g.posts.push(p); if (g.lat == null && hasLL(p)) { g.lat = p.lat; g.lng = p.lng; }
+  }
+  for (const g of m.values()) if (g.lat == null) {
+    const pr = g.posts.map(p => prefByName(p.pref)).find(Boolean);
+    if (pr) { const [a, b] = ll(pr.c[0], pr.c[1]); g.lat = a; g.lng = b; g.approx = true; }
+  }
+  return [...m.values()].filter(g => g.lat != null);
 }
+const selKeys = () => new Set((mapSel || '').split('\n').filter(Boolean));
+// 画面の上で近すぎるピンは1本にまとめ、数字（何か所あるか）を出す
+function pinClusters() {
+  const el = $('#jp'); const s = Math.max(vb[2] / (el.clientWidth || 600), vb[3] / (el.clientHeight || 560));
+  const th = 30 * s; const cs = [];
+  for (const g of resortGroups().map(g => { const [x, y] = xy(g.lat, g.lng); return { ...g, x, y }; }).sort((a, b) => a.y - b.y)) {
+    const c = cs.find(c => Math.hypot(c.x - g.x, c.y - g.y) < th);
+    if (c) c.gs.push(g); else cs.push({ x: g.x, y: g.y, gs: [g] });
+  }
+  return { cs, s };
+}
+const PIN = '<path d="M0 0C-5-8-9-12-9-18a9 9 0 1 1 18 0c0 6-4 10-9 18z"/>';
 function drawPins() {
   if (!G || !$('#pins') || $('#vMap').hidden) return;
-  const el = $('#jp'); const s = Math.max(vb[2] / (el.clientWidth || 600), vb[3] / (el.clientHeight || 560)) * 1.05;
-  const gs = resortGroups().sort((a, b) => (a.k === mapSel) - (b.k === mapSel) || b.lat - a.lat);
-  $('#pins').innerHTML = gs.map(g => { const [x, y] = xy(g.lat, g.lng); const on = g.k === mapSel;
-    return `<g class="pin${on ? ' on' : ''}" data-k="${esc(g.k)}" tabindex="0" role="button" aria-label="${esc(g.name)}（${g.posts.length}件）" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})"><path d="M0 0C-5-8-9-12-9-18a9 9 0 1 1 18 0c0 6-4 10-9 18z"/><circle cy="-18" r="3.6"/>${on ? `<text x="12" y="-16">${esc(g.name)}</text>` : ''}</g>`; }).join('');
+  const { cs, s } = pinClusters(); const sel = selKeys(); const ps = (s * 1.35).toFixed(3);
+  const on = c => c.gs.some(g => sel.has(g.k));
+  cs.sort((a, b) => on(a) - on(b));
+  $('#pins').innerHTML = cs.map(c => {
+    const ks = c.gs.map(g => g.k).join('\n'); const n = c.gs.reduce((t, g) => t + g.posts.length, 0);
+    const tr = `transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) scale(${ps})"`;
+    if (c.gs.length === 1) { const g = c.gs[0];
+      return `<g class="pin${on(c) ? ' on' : ''}" data-ks="${esc(ks)}" tabindex="0" role="button" aria-label="${esc(g.name)}（${n}件）" ${tr}>${PIN}<circle cy="-18" r="3.6"/>${c.x > vb[0] + vb[2] * 0.6 ? `<text class="lb" x="-11" y="-14" text-anchor="end">` : `<text class="lb" x="11" y="-14">`}${esc(g.name)}</text></g>`; }
+    return `<g class="pin multi${on(c) ? ' on' : ''}" data-ks="${esc(ks)}" tabindex="0" role="button" aria-label="${esc(c.gs.map(g => g.name).join('、'))}（${c.gs.length}か所）" ${tr}>${PIN}<circle cy="-18" r="6.8"/><text class="n" y="-14.4" text-anchor="middle">${c.gs.length}</text></g>`;
+  }).join('');
   const vp = new Set(posts.map(p => p.pref).filter(Boolean));
   for (const p of $$('#prefs .pref')) p.classList.toggle('v', vp.has(p.dataset.n));
+}
+// ピンを押したとき：まとまったピンは拡大して分ける。同じ場所に重なっているときは、まとめて投稿を出す
+function pickPin(el) {
+  const ks = el.dataset.ks.split('\n');
+  if (ks.length > 1) {
+    const pts = resortGroups().filter(g => ks.includes(g.k)).map(g => xy(g.lat, g.lng));
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const spread = Math.max(x1 - x0, y1 - y0);
+    if (spread > 1.5 && vb[2] > 90) {
+      const w = Math.max(spread * 2.6, 70), h = w * G.H / G.W;
+      animVB($('#jp'), [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h]); return;
+    }
+  }
+  mapSel = ks.join('\n'); renderMap(); $('#mapTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function renderMap() {
   const gs = resortGroups();
   $('#sN').textContent = new Set(posts.map(resortKey)).size; $('#sP').textContent = new Set(posts.map(p => p.pref).filter(Boolean)).size; $('#sM').textContent = posts.length;
   drawPins();
-  const g = gs.find(x => x.k === mapSel);
-  $('#mapTitle').textContent = g ? `${g.name}（${g.posts.length}件）` : 'ピンを押すと、そのスキー場の投稿が出ます';
-  $('#mapFeed').innerHTML = g ? g.posts.map(card).join('') : '';
+  const sel = selKeys(); const chosen = gs.filter(g => sel.has(g.k));
+  const ps = chosen.flatMap(g => g.posts).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+  $('#mapTitle').textContent = chosen.length ? `${chosen.map(g => g.name).join('・')}（${ps.length}件）` : 'ピンを押すと、そのスキー場の投稿が出ます';
+  $('#mapFeed').innerHTML = ps.map(card).join('');
+  const nPos = posts.filter(p => !hasLL(p) && !prefByName(p.pref)).length;
+  $('#mapNote').hidden = !nPos;
+  $('#mapNote').textContent = nPos ? `場所が決まっていない投稿が${nPos}件あります（地図には出ません）。投稿の「編集する」から都道府県を選ぶと出ます。` : '';
 }
 
 // ---------- 投稿の詳細 ----------

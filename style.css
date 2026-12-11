@@ -8,8 +8,8 @@
 /* 黒を基調にした色（スマホの設定にかかわらず、いつもこの色） */
 --bg:#0b0b0d;--card:#18181c;--ink:#f2f2f4;--mute:#9b9ba6;
 --blue:#4d8dff;--blue2:#2a5fc4;--red:#ff4d45;
---snow:#1f1f24;--line:#2c2c33;--land:#23232a;
---visit:#2f4f8f;--sea:#121216;--star:#f2b01e;
+--snow:#1f1f24;--line:#2c2c33;--land:#3a3a44;
+--visit:#3566c9;--sea:#121216;--star:#f2b01e;
 --tabh:56px;--safe:max(0px,calc(env(safe-area-inset-bottom,0px) - 14px))}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -136,13 +136,16 @@ dl.info dd{margin:0;overflow-wrap:anywhere}
 .mapbox{background:var(--sea);border:1px solid var(--line);border-radius:16px;padding:8px}
 .fig{position:relative;aspect-ratio:1019/939;max-height:70vh;margin:0 auto}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
-.pref{fill:var(--land);stroke:var(--sea);stroke-width:.8;stroke-linejoin:round}
+.pref{fill:var(--land);stroke:#121216;stroke-width:.9;stroke-linejoin:round}
 .pref.v{fill:var(--visit)}
 .pin{cursor:pointer}
 .pin path{fill:var(--red);stroke:#fff;stroke-width:1.4}
 .pin circle{fill:#fff}
-.pin.on path{fill:var(--blue2)}
-.pin text{font:700 13px system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round}
+.pin.on path{fill:var(--blue)}
+.pin text.lb{font:700 11px system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3.5px;stroke-linejoin:round}
+.pin.multi circle{fill:#fff}
+.pin text.n{font:800 9.5px system-ui,sans-serif;fill:var(--red);stroke:none}
+.pin.on text.n{fill:var(--blue)}
 .mapsum{display:flex;gap:16px;font-size:14px;color:var(--mute);margin:8px 4px 0}
 .mapsum b{color:var(--ink);font-size:18px}
 .mini{position:relative;aspect-ratio:4/3;background:var(--sea);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:crosshair}
