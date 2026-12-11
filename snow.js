@@ -7,7 +7,7 @@
   const cv = document.getElementById('snow');
   if (!cv || !cv.getContext) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const dark = { matches: true }; // 画面はいつも黒基調なので、雪は白
   const ctx = cv.getContext('2d');
   let W = 0, H = 0, flakes = [], raf = 0, last = 0;
 
