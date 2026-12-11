@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- ぼくらのゲレンデ地図：ホーム画面用アイコンの元絵（中身は中央 80% の円の中に収めてある） -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f6fe4"/>
+      <stop offset="1" stop-color="#123f9c"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbe7fb"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <!-- 雪の粒 -->
+  <g fill="#ffffff" opacity=".55">
+    <circle cx="118" cy="132" r="7"/><circle cx="168" cy="96" r="5"/><circle cx="392" cy="118" r="6"/>
+    <circle cx="350" cy="84" r="4"/><circle cx="96" cy="210" r="4"/><circle cx="418" cy="196" r="5"/>
+  </g>
+  <!-- 奥の山 -->
+  <path d="M60 400 L178 236 L236 300 L300 210 L452 400 Z" fill="#9dbdf4"/>
+  <!-- 手前の山（雪） -->
+  <path d="M44 420 L196 250 L262 326 L330 244 L468 420 Z" fill="url(#snow)"/>
+  <!-- ゲレンデのシュプール -->
+  <path d="M330 262 C318 300 352 318 322 350 C296 378 330 396 308 420" fill="none" stroke="#8fb0e8" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+  <!-- 地図のピン -->
+  <g transform="translate(196 236)">
+    <path d="M0 0 C-22 -34 -40 -52 -40 -80 a40 40 0 1 1 80 0 c0 28 -18 46 -40 80 z" fill="#e12d27" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>
+    <circle cy="-80" r="15" fill="#ffffff"/>
+  </g>
+  <!-- 地面 -->
+  <rect x="0" y="420" width="512" height="92" fill="#eaf1fd"/>
+</svg>
