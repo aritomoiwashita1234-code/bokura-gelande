@@ -110,15 +110,23 @@ function face(id, size = '') {
 }
 const ownerTag = id => profiles[id] && profiles[id].is_owner ? '<span class="owner">オーナー</span>' : '';
 const userLink = id => `#/u/${esc(id)}`;
+// 右上の「自分」ボタン：アイコン画像があれば画像、なければ名前の1文字目
+function drawMe() {
+  const b = $('#meBtn'); const p = me();
+  b.hidden = !p || !$('#vAuth').hidden;
+  if (!p) { b.innerHTML = ''; b.dataset.key = ''; return; }
+  const key = (p.avatar || '') + '|' + p.nick + '|' + p.color;
+  if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = face(uid); b.setAttribute('aria-label', `自分のページ（${p.nick}）`); }
+}
 
 // ---------- 画面の切り替え（URL の # の後ろで決める） ----------
 const VIEWS = ['vAuth', 'vHome', 'vMap', 'vNew', 'vPost', 'vUser', 'vSet'];
 function show(v) {
   for (const x of VIEWS) $('#' + x).hidden = x !== v;
   const inApp = v !== 'vAuth';
-  $('#tabbar').hidden = !inApp; document.body.classList.toggle('out', !inApp);
+  $('#tabbar').hidden = !inApp; document.body.classList.toggle('out', !inApp); drawMe();
 }
-function setTab(t) { for (const a of $$('#tabbar a')) { if (a.dataset.tab === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } }
+function setTab(t) { for (const a of [...$$('#tabbar a'), $('#meBtn')]) { if (a.dataset.tab === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } }
 let lastRoute = '';
 function route() {
   if (!uid || !me()) return;
@@ -505,7 +513,7 @@ async function loadAll() {
     if (!profiles[uid]) { showAuth('join'); return; }
     posts = po.data.map(normPost);
     likes = new Map(); for (const l of lk.data) { if (!likes.has(l.post_id)) likes.set(l.post_id, new Set()); likes.get(l.post_id).add(l.user_id); }
-    follows = fo.data; loaded = true; $('#status').textContent = ''; rerender();
+    follows = fo.data; loaded = true; $('#status').textContent = ''; drawMe(); rerender();
   } catch { $('#status').textContent = '読み込めませんでした。通信状態を確かめて、ページを開き直してください。'; loaded = true; }
   finally { loading = false; if (again) { again = false; loadAll(); } }
 }
