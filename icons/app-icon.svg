@@ -27,8 +27,8 @@
     <path d="M0 0 C-22 -34 -40 -52 -40 -80 a40 40 0 1 1 80 0 c0 28 -18 46 -40 80 z" fill="#e12d27" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>
     <circle cy="-80" r="15" fill="#ffffff"/>
   </g>
-  <!-- 筆記体の「Sb」（Snowbook の頭文字。書体は Pacifico。PNG を作るときに fonts/ の書体で描く） -->
-  <text x="352" y="196" text-anchor="middle" font-family="Pacifico" font-size="132" fill="#ffffff" transform="rotate(-8 352 160)">Sb</text>
+  <!-- 筆記体の「Sl」（書体は Pacifico。PNG を作るときに fonts/ の書体で描く） -->
+  <text x="352" y="196" text-anchor="middle" font-family="Pacifico" font-size="132" fill="#ffffff" transform="rotate(-8 352 160)">Sl</text>
   <!-- 地面 -->
   <rect x="0" y="420" width="512" height="92" fill="#ececf1"/>
 </svg>
